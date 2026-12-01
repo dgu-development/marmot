@@ -47,7 +47,8 @@
 
 	function hrefOf(n: Notification): string {
 		const path = notificationPath(n);
-		return path ? resolve(path as '/') : '';
+		// Links stored before they were escaped may hold [x], which a leading slash would make a route ID.
+		return path ? resolve(path.slice(1) as 'discover') : '';
 	}
 
 	function messageOf(n: Notification): string {

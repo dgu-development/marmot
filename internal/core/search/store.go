@@ -536,13 +536,18 @@ func (r *PostgresRepository) scanSearchResults(rows pgx.Rows) ([]*Result, error)
 			metadata["created_at"] = *createdAt
 		}
 
+		resultURL := urlPath
+		if mrn != nil {
+			resultURL = ResultURL(ResultType(resultType), urlPath, *mrn)
+		}
+
 		results = append(results, &Result{
 			Type:        ResultType(resultType),
 			ID:          entityID,
 			Name:        name,
 			Description: description,
 			Metadata:    metadata,
-			URL:         urlPath,
+			URL:         resultURL,
 			Rank:        rank,
 			UpdatedAt:   updatedAt,
 		})

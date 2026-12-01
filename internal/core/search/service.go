@@ -6,6 +6,7 @@ import (
 	"time"
 
 	validator "github.com/go-playground/validator/v10"
+	"github.com/marmotdata/marmot/internal/core/asset"
 )
 
 // ResultType represents the type of search result
@@ -46,6 +47,14 @@ type Result struct {
 	// MemberCount is how many people are in a team.
 	MemberCount *int `json:"member_count,omitempty"`
 } // @name Result
+
+// ResultURL is the page a result opens. The index holds an asset's MRN as it is written, so its path is built again from the MRN, escaped.
+func ResultURL(resultType ResultType, indexed, mrn string) string {
+	if resultType != ResultTypeAsset || mrn == "" {
+		return indexed
+	}
+	return asset.DiscoverPath(mrn)
+}
 
 // ResultOwner is a person or team that owns a search result.
 type ResultOwner struct {

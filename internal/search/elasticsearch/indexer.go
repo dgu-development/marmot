@@ -220,7 +220,7 @@ func hitToResult(hit opensearchapi.SearchHit) *search.Result {
 		Type: search.ResultType(getString(source, "type")),
 		ID:   getString(source, "entity_id"),
 		Name: getString(source, "name"),
-		URL:  getString(source, "url_path"),
+		URL:  search.ResultURL(search.ResultType(getString(source, "type")), getString(source, "url_path"), getString(source, "mrn")),
 		Rank: hit.Score,
 	}
 

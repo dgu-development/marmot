@@ -28,3 +28,17 @@ func TestMergeContributionsRanksWritersAndUnionsTags(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{"namespace": "x", "owner": "team", "rows": 1}, merged.Metadata)
 	assert.ElementsMatch(t, []string{"pii", "openlineage"}, merged.Tags)
 }
+
+func TestDiscoverPathEscapesEachSegment(t *testing.T) {
+	for mrn, want := range map[string]string{
+		"mrn://asset/table/postgresql/shop.public.orders":     "/discover/table/postgresql/shop.public.orders",
+		"mrn://asset/table/postgresql@eu/shop.public.orders":  "/discover/table/postgresql@eu/shop.public.orders",
+		"mrn://table/postgresql/orders":                       "/discover/table/postgresql/orders",
+		"mrn://asset/runbook/marmot/[draft]-restore-the-load": "/discover/runbook/marmot/%5Bdraft%5D-restore-the-load",
+		"mrn://asset/guide/marmot/what-is-100%?":              "/discover/guide/marmot/what-is-100%25%3F",
+		"mrn://asset/topic/kafka/orders#v1":                   "/discover/topic/kafka/orders%23v1",
+		"mrn://glossary-term/marmot/[x]":                      "/discover/glossary-term/marmot/%5Bx%5D",
+	} {
+		assert.Equal(t, want, DiscoverPath(mrn), mrn)
+	}
+}

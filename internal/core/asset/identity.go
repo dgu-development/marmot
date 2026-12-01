@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net/url"
 	"slices"
 	"sort"
 	"strings"
@@ -59,13 +60,16 @@ type MRNParts struct {
 	Path     []string `json:"path"`
 } // @name MRNParts
 
-// DiscoverPath is the asset page's path for an MRN in either form, /discover/<type>/<provider>[@<zone>]/<name>, the same path the search index stores.
+// DiscoverPath is the asset page's path for an MRN in either form, /discover/<type>/<provider>[@<zone>]/<name>, with each segment escaped: a name may hold brackets, which the router reads as a route parameter, or ? and #.
 func DiscoverPath(s string) string {
-	m, err := mrn.ParseMRN(s)
-	if err != nil || m.Kind != mrn.KindAsset {
-		return "/discover/" + strings.TrimPrefix(s, mrn.Prefix)
+	segments := strings.Split(strings.TrimPrefix(s, mrn.Prefix), "/")
+	if m, err := mrn.ParseMRN(s); err == nil && m.Kind == mrn.KindAsset {
+		segments = []string{m.Type, m.ProviderSegment(), m.Name}
 	}
-	return "/discover/" + m.Type + "/" + m.ProviderSegment() + "/" + m.Name
+	for i, segment := range segments {
+		segments[i] = url.PathEscape(segment)
+	}
+	return "/discover/" + strings.Join(segments, "/")
 }
 
 // PartsOf splits an MRN for an API response, or returns nil when it does not parse.
