@@ -39,6 +39,19 @@ server:
     ca_cert_path: "/etc/ssl/certs/client-ca.pem"
 ```
 
+## Require TLS 1.3
+
+Marmot accepts TLS 1.2 and TLS 1.3 by default. Set `min_version` to `"1.3"` to reject TLS 1.2 connections:
+
+```yaml
+server:
+  port: 8443
+  tls:
+    cert_path: "/etc/ssl/certs/marmot.pem"
+    key_path: "/etc/ssl/private/marmot-key.pem"
+    min_version: "1.3"
+```
+
 ## Options
 
 | Key                       | Description                                            | Environment variable             |
